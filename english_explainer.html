@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Explainer — Wesley</title>
+<link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;English Explainer&quot;,&quot;short_name&quot;:&quot;Explainer&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;#f0f4f8&quot;,&quot;theme_color&quot;:&quot;#2563eb&quot;}">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ── LIGHT THEME ── */
+  :root {
+    --bg: #f0f4f8;
+    --bg2: #ffffff;
+    --bg3: #e8edf5;
+    --border: #d1dae8;
+    --text: #1a202c;
+    --text2: #4a5568;
+    --text3: #718096;
+    --blue: #2563eb;
+    --blue-light: #eff6ff;
+    --blue-border: #bfdbfe;
+    --purple: #7c3aed;
+    --purple-light: #f5f3ff;
+    --purple-border: #ddd6fe;
+    --teal: #0891b2;
+    --teal-light: #ecfeff;
+    --teal-border: #a5f3fc;
+    --green: #16a34a;
+    --green-light: #f0fdf4;
+    --green-border: #bbf7d0;
+    --amber: #b45309;
+    --amber-light: #fffbeb;
+    --amber-border: #fde68a;
+    --red: #dc2626;
+  }
+
+  body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* ── TABS ── */
+  .app-tabs { display: flex; background: #fff; border-bottom: 2px solid var(--border); position: sticky; top: 0; z-index: 100; }
+  .app-tab { flex: 1; padding: 13px 8px; font-size: 12px; font-weight: 600; color: var(--text3); cursor: pointer; border: none; background: none; border-bottom: 3px solid transparent; margin-bottom: -2px; font-family: inherit; transition: all 0.15s; display: flex; align-items: center; justify-content: center; gap: 5px; }
+  .app-tab:hover { color: var(--blue); background: var(--blue-light); }
+  .app-tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+  .tab-page { display: none; } .tab-page.active { display: block; }
+
+  /* ── HEADER ── */
+  .header { padding: 16px 20px 14px; border-bottom: 1px solid var(--border); background: #fff; display: flex; align-items: center; gap: 12px; }
+  .logo { width: 36px; height: 36px; background: linear-gradient(135deg, #2563eb, #7c3aed); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .header-text h1 { font-size: 15px; font-weight: 700; color: var(--text); }
+  .header-text p { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+  .main { flex: 1; display: flex; flex-direction: column; padding: 18px 20px; gap: 12px; max-width: 760px; width: 100%; margin: 0 auto; }
+
+  /* ── INPUT ── */
+  .input-label { font-size: 10px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 7px; display: block; }
+  .input-wrap { background: #fff; border: 1.5px solid var(--border); border-radius: 12px; transition: border-color 0.2s; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .input-wrap:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px #dbeafe; }
+  textarea { width: 100%; background: transparent; border: none; outline: none; color: var(--text); font-size: 15px; font-family: inherit; line-height: 1.6; padding: 13px 15px 9px; resize: none; min-height: 75px; }
+  textarea::placeholder { color: #c0c8d8; }
+  .input-footer { display: flex; align-items: center; justify-content: space-between; padding: 7px 11px 9px; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 5px; background: #fafbfd; }
+  .char-count { font-size: 10px; color: var(--text3); }
+  .example-btn { padding: 3px 9px; background: var(--bg3); border: 1px solid var(--border); border-radius: 20px; color: var(--text2); font-size: 10px; cursor: pointer; font-family: inherit; transition: all 0.15s; white-space: nowrap; }
+  .example-btn:hover { background: var(--blue-light); border-color: var(--blue); color: var(--blue); }
+
+  .explain-btn { width: 100%; padding: 13px; background: linear-gradient(135deg, #1d4ed8, #2563eb); border: none; border-radius: 10px; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; transition: opacity 0.2s, transform 0.1s; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 2px 8px rgba(37,99,235,0.25); }
+  .explain-btn:hover { opacity: 0.93; }
+  .explain-btn:active { transform: scale(0.99); }
+  .explain-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* ── LOADING ── */
+  .loading { display: none; align-items: center; justify-content: center; gap: 10px; padding: 28px; color: var(--text3); font-size: 12px; }
+  .loading.show { display: flex; }
+  .dots span { display: inline-block; width: 6px; height: 6px; background: var(--blue); border-radius: 50%; margin: 0 2px; animation: bounce 1.2s ease-in-out infinite; }
+  .dots span:nth-child(2) { animation-delay: 0.2s; } .dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-8px)} }
+
+  /* ── RESULT ── */
+  .result { display: none; flex-direction: column; } .result.show { display: flex; }
+  .result-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .result-phrase { font-size: 12px; color: var(--text3); font-style: italic; }
+  .result-phrase strong { color: var(--blue); font-style: normal; }
+  .copy-btn { padding: 4px 10px; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; color: var(--text2); font-size: 10px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+  .copy-btn:hover { background: var(--blue-light); border-color: var(--blue); color: var(--blue); }
+
+  /* blocks */
+  .block { border-radius: 10px; padding: 15px 17px; margin-bottom: 9px; border: 1.5px solid; }
+  .block:last-child { margin-bottom: 0; }
+  .block-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 9px; display: flex; align-items: center; justify-content: space-between; }
+  .block.en-block { background: var(--blue-light); border-color: var(--blue-border); }
+  .block.en-block .block-label { color: #1d4ed8; }
+  .block.kr-block { background: var(--purple-light); border-color: var(--purple-border); }
+  .block.kr-block .block-label { color: #6d28d9; }
+  .block.vocab-block { background: var(--teal-light); border-color: var(--teal-border); }
+  .block.vocab-block .block-label { color: #0e7490; }
+  .block.shadow-block { background: var(--green-light); border-color: var(--green-border); }
+  .block.shadow-block .block-label { color: #15803d; }
+  .block.similar-block { background: var(--amber-light); border-color: var(--amber-border); }
+  .block.similar-block .block-label { color: #92400e; }
+
+  .block-content { font-size: 13px; color: var(--text); line-height: 1.8; }
+  .block-content .highlight { color: #1d4ed8; font-weight: 600; background: #dbeafe; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+
+  /* listen */
+  .listen-btn { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; background: #fff; border: 1.5px solid var(--blue-border); border-radius: 16px; color: var(--blue); font-size: 10px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+  .listen-btn:hover { background: var(--blue-light); }
+  .listen-btn.playing { background: var(--green-light); border-color: var(--green-border); color: var(--green); }
+  .listen-btn svg { width: 12px; height: 12px; fill: currentColor; }
+  .speed-row { display: flex; gap: 4px; }
+  .speed-btn { padding: 2px 7px; background: #fff; border: 1.5px solid var(--border); border-radius: 10px; color: var(--text3); font-size: 9px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+  .speed-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .speed-btn.active { background: var(--blue-light); border-color: var(--blue); color: var(--blue); }
+
+  /* vocab */
+  .vocab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--teal-border); }
+  .vocab-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .vocab-en { font-size: 12px; color: #0e7490; font-weight: 600; }
+  .vocab-kr { font-size: 12px; color: #6d28d9; }
+  .vocab-def { font-size: 11px; color: var(--text3); grid-column: 1/-1; margin-top: -2px; }
+
+  .shadow-tip { font-size: 12px; color: #15803d; line-height: 1.7; font-weight: 500; }
+
+  /* similar */
+  .similar-item { background: #fff; border: 1.5px solid var(--amber-border); border-radius: 8px; padding: 11px 13px; margin-bottom: 7px; }
+  .similar-item:last-child { margin-bottom: 0; }
+  .similar-en { font-size: 13px; color: var(--text); font-weight: 500; line-height: 1.5; margin-bottom: 3px; }
+  .similar-kr { font-size: 11px; color: #92400e; margin-bottom: 6px; line-height: 1.5; }
+  .similar-footer { display: flex; align-items: center; justify-content: space-between; }
+  .similar-context { font-size: 10px; color: var(--text3); font-style: italic; }
+  .similar-listen { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; background: var(--amber-light); border: 1px solid var(--amber-border); border-radius: 10px; color: var(--amber); font-size: 9px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+  .similar-listen:hover { background: #fef3c7; }
+  .try-this-btn { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; background: var(--blue-light); border: 1px solid var(--blue-border); border-radius: 10px; color: var(--blue); font-size: 9px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s; margin-left: 5px; }
+  .try-this-btn:hover { background: #dbeafe; }
+
+  /* error */
+  .error { display: none; background: #fef2f2; border: 1.5px solid #fecaca; border-radius: 10px; padding: 13px 15px; font-size: 12px; color: var(--red); }
+  .error.show { display: block; }
+
+  /* history pills */
+  .history-section { margin-top: 4px; }
+  .history-label { font-size: 10px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 7px; display: block; }
+  .history-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .history-pill { padding: 4px 10px; background: #fff; border: 1.5px solid var(--border); border-radius: 16px; color: var(--text2); font-size: 10px; cursor: pointer; font-family: inherit; transition: all 0.15s; max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .history-pill:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+  .divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+  /* ── STUDY LOG TAB ── */
+  .log-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+  .log-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .log-actions { display: flex; gap: 7px; }
+  .log-btn { padding: 6px 13px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; font-family: inherit; border: 1.5px solid; transition: all 0.15s; }
+  .log-btn.export { background: var(--green-light); border-color: var(--green-border); color: var(--green); }
+  .log-btn.export:hover { background: #dcfce7; }
+  .log-btn.clear { background: #fef2f2; border-color: #fecaca; color: var(--red); }
+  .log-btn.clear:hover { background: #fee2e2; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 16px; }
+  .stat-card { background: #fff; border: 1.5px solid var(--border); border-radius: 10px; padding: 13px 15px; text-align: center; }
+  .stat-num { font-size: 26px; font-weight: 700; color: var(--blue); letter-spacing: -1px; }
+  .stat-label { font-size: 10px; color: var(--text3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 3px; }
+
+  .log-empty { text-align: center; padding: 40px 20px; color: var(--text3); font-size: 13px; }
+  .log-empty .icon { font-size: 32px; margin-bottom: 10px; }
+
+  .log-entry { background: #fff; border: 1.5px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 9px; }
+  .log-entry:last-child { margin-bottom: 0; }
+  .log-entry-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .log-sentence { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.4; flex: 1; }
+  .log-meta { font-size: 10px; color: var(--text3); white-space: nowrap; }
+  .log-en { font-size: 11px; color: var(--text2); line-height: 1.6; margin-bottom: 5px; }
+  .log-kr { font-size: 11px; color: #6d28d9; line-height: 1.6; margin-bottom: 8px; }
+  .log-tags { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+  .log-tag { padding: 2px 7px; background: var(--bg3); border-radius: 8px; font-size: 9px; color: var(--text3); font-weight: 500; }
+  .log-tag.vocab { background: var(--teal-light); color: #0e7490; }
+  .log-entry-listen { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; background: var(--blue-light); border: 1px solid var(--blue-border); border-radius: 10px; color: var(--blue); font-size: 9px; font-weight: 600; cursor: pointer; font-family: inherit; margin-left: auto; }
+  .log-entry-listen:hover { background: #dbeafe; }
+  .log-delete { padding: 2px 7px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; color: var(--red); font-size: 9px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .log-delete:hover { background: #fee2e2; }
+
+  /* search log */
+  .log-search { width: 100%; padding: 9px 12px; background: #fff; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-family: inherit; color: var(--text); outline: none; margin-bottom: 12px; }
+  .log-search:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #dbeafe; }
+
+  /* shortcut tip */
+  .shortcut-banner { background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 10px; padding: 13px 16px; margin-bottom: 14px; }
+  .shortcut-banner h3 { font-size: 12px; font-weight: 700; color: #92400e; margin-bottom: 6px; }
+  .shortcut-banner p { font-size: 11px; color: #78350f; line-height: 1.7; }
+  .shortcut-banner code { background: #fff; border: 1px solid #fde68a; border-radius: 4px; padding: 1px 5px; font-size: 10px; color: #92400e; }
+
+  @media(max-width:600px){
+    .stats-row{grid-template-columns:repeat(3,1fr)}
+    .main{padding:14px}
+  }
+</style>
+</head>
+<body>
+
+<!-- App Tab Bar -->
+<div class="app-tabs">
+  <button class="app-tab active" onclick="showTab('explainer',this)">🔍 Explainer</button>
+  <button class="app-tab" onclick="showTab('studylog',this)">📚 Study Log</button>
+  <button class="app-tab" onclick="showTab('install',this)">📱 Add Shortcut</button>
+</div>
+
+<!-- ══════════ EXPLAINER TAB ══════════ -->
+<div class="tab-page active" id="tab-explainer">
+
+<div class="header">
+  <div class="logo">🎧</div>
+  <div class="header-text">
+    <h1>English Explainer</h1>
+    <p>Paste any sentence from Suits or Netflix — meaning in English + Korean</p>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="input-section">
+    <span class="input-label">Paste sentence or word</span>
+    <div class="input-wrap">
+      <textarea id="inputText" placeholder='e.g. "Until we take away the last shred of his dignity"' rows="3" oninput="updateChar()"></textarea>
+      <div class="input-footer">
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="example-btn" onclick="loadExample('You say the best to me')">You say the best to me</button>
+          <button class="example-btn" onclick="loadExample('Until we take away the last shred of his dignity')">last shred of dignity</button>
+          <button class="example-btn" onclick="loadExample('I am going to make him an offer he cannot refuse')">make him an offer</button>
+          <button class="example-btn" onclick="loadExample('We are going to bury him')">bury him</button>
+        </div>
+        <span class="char-count" id="charCount">0</span>
+      </div>
+    </div>
+  </div>
+
+  <button class="explain-btn" id="explainBtn" onclick="explain()">
+    <span>✨</span> Explain this in English + Korean
+  </button>
+
+  <div class="loading" id="loading">
+    <div class="dots"><span></span><span></span><span></span></div>
+    <span>Analysing...</span>
+  </div>
+  <div class="error" id="error"></div>
+
+  <div class="result" id="result">
+    <div class="result-header">
+      <div class="result-phrase">Explaining: <strong id="resultPhrase"></strong></div>
+      <button class="copy-btn" onclick="copyAll()">Copy all</button>
+    </div>
+
+    <div class="block en-block">
+      <div class="block-label">
+        <span>🇺🇸 English Meaning &amp; Context</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <button class="listen-btn" id="listenMain" onclick="speakMain()">
+            <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+            Listen
+          </button>
+          <div class="speed-row">
+            <button class="speed-btn active" onclick="setSpeed(0.7,this)">0.7×</button>
+            <button class="speed-btn" onclick="setSpeed(1.0,this)">1.0×</button>
+            <button class="speed-btn" onclick="setSpeed(1.2,this)">1.2×</button>
+          </div>
+        </div>
+      </div>
+      <div class="block-content" id="enExplanation"></div>
+    </div>
+
+    <div class="block kr-block">
+      <div class="block-label">🇰🇷 한국어 번역 &amp; 설명</div>
+      <div class="block-content" id="krExplanation"></div>
+    </div>
+
+    <div class="block vocab-block">
+      <div class="block-label">📖 Key Words &amp; Phrases</div>
+      <div id="vocabContent"></div>
+    </div>
+
+    <div class="block shadow-block">
+      <div class="block-label">🎙️ Shadowing Tip</div>
+      <div class="shadow-tip" id="shadowTip"></div>
+    </div>
+
+    <div class="block similar-block">
+      <div class="block-label">💬 Similar Sentences — Practice These Too</div>
+      <div id="similarContent"></div>
+    </div>
+  </div>
+
+  <div class="history-section" id="historySection" style="display:none">
+    <div class="divider"></div>
+    <span class="history-label">Recent searches</span>
+    <div class="history-pills" id="historyPills"></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════ STUDY LOG TAB ══════════ -->
+<div class="tab-page" id="tab-studylog">
+<div class="main">
+
+  <div class="log-header">
+    <div class="log-title">📚 My Study Log</div>
+    <div class="log-actions">
+      <button class="log-btn export" onclick="exportLog()">⬇ Export</button>
+      <button class="log-btn clear" onclick="clearLog()">🗑 Clear All</button>
+    </div>
+  </div>
+
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Sentences Studied</div></div>
+    <div class="stat-card"><div class="stat-num" id="statWords">0</div><div class="stat-label">Key Words Logged</div></div>
+    <div class="stat-card"><div class="stat-num" id="statDays">0</div><div class="stat-label">Study Days</div></div>
+  </div>
+
+  <input class="log-search" id="logSearch" placeholder="🔍  Search your studied sentences..." oninput="renderLog()">
+
+  <div id="logEntries"></div>
+</div>
+</div>
+
+<!-- ══════════ INSTALL / SHORTCUT TAB ══════════ -->
+<div class="tab-page" id="tab-install">
+<div class="main">
+
+  <div class="shortcut-banner">
+    <h3>📱 Save this as an app on your devices</h3>
+    <p>This tool works like an app — you can add it to your home screen or dock for instant access. No App Store needed.</p>
+  </div>
+
+  <div class="block en-block" style="margin-bottom:10px">
+    <div class="block-label">🍎 iPhone / iPad (Safari)</div>
+    <div class="block-content">
+      <ol style="margin-left:16px;font-size:12px;line-height:2;color:#1e40af">
+        <li>Open this file in <strong>Safari</strong></li>
+        <li>Tap the <strong>Share button</strong> (box with arrow) at the bottom</li>
+        <li>Scroll down and tap <strong>"Add to Home Screen"</strong></li>
+        <li>Name it <strong>"English Explainer"</strong> → tap <strong>Add</strong></li>
+        <li>It will appear as an app icon on your home screen ✓</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="block kr-block" style="margin-bottom:10px">
+    <div class="block-label">🤖 Android (Chrome)</div>
+    <div class="block-content">
+      <ol style="margin-left:16px;font-size:12px;line-height:2;color:#6d28d9">
+        <li>Open this file in <strong>Chrome</strong></li>
+        <li>Tap the <strong>3-dot menu</strong> (top right)</li>
+        <li>Tap <strong>"Add to Home Screen"</strong></li>
+        <li>Name it <strong>"English Explainer"</strong> → tap <strong>Add</strong></li>
+        <li>App icon appears on your home screen ✓</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="block vocab-block" style="margin-bottom:10px">
+    <div class="block-label">💻 Mac (Chrome or Safari)</div>
+    <div class="block-content">
+      <ol style="margin-left:16px;font-size:12px;line-height:2;color:#0e7490">
+        <li>Open this file in <strong>Chrome</strong></li>
+        <li>Click the <strong>3-dot menu</strong> → <strong>"Save and share"</strong> → <strong>"Create shortcut"</strong></li>
+        <li>Check <strong>"Open as window"</strong> → click <strong>Create</strong></li>
+        <li>It appears in your <strong>Dock</strong> like a standalone app ✓</li>
+        <li><em>Or</em>: drag the file to your <code>Dock</code> or <code>Desktop</code> for one-click access</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="block shadow-block">
+    <div class="block-label">💡 Pro tip — fastest access</div>
+    <div class="block-content" style="font-size:12px;color:#15803d;line-height:1.8">
+      Keep this HTML file in your <strong>Downloads</strong> or <strong>Desktop</strong> folder.<br>
+      On Mac: drag it to the Dock → one click opens it instantly in your browser.<br>
+      On iPhone: add to Home Screen (see above) → works offline for layout, calls AI only when explaining sentences.<br><br>
+      Your <strong>Study Log saves automatically</strong> in the browser — so as long as you open the file in the same browser, all your history is preserved.
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+const SYSTEM_PROMPT = `You are an English language coach helping a Korean professional (Wesley, B2B enterprise sales, Singapore/Korea) understand difficult English sentences from TV shows like Suits.
+
+For every input, respond ONLY with a valid JSON object (no markdown, no backticks) in this exact format:
+{
+  "en_meaning": "Clear explanation in English of what the sentence means, the tone, any idioms, and the context in which it would be used. 2-4 sentences. Plain, simple English.",
+  "kr_meaning": "한국어로 번역 및 설명. 단순 번역이 아니라, 문장의 뉘앙스와 상황을 자세히 설명해주세요. 2-4문장.",
+  "original_sentence": "The exact input sentence, corrected if it was a mishearing.",
+  "vocab": [
+    {"en": "key word or phrase", "kr": "한국어 뜻", "def": "one-line English definition"}
+  ],
+  "shadow_tip": "One specific tip for how to say this sentence naturally — stress patterns, connected speech, rhythm, or tone.",
+  "similar": [
+    {"en": "Similar sentence using same pattern, in professional/sales context.", "kr": "한국어 번역", "context": "When you would use this"},
+    {"en": "Another similar sentence, slightly different.", "kr": "한국어 번역", "context": "When you would use this"},
+    {"en": "A third similar sentence.", "kr": "한국어 번역", "context": "When you would use this"}
+  ]
+}
+Rules: vocab 2-5 items. similar exactly 3. No markdown. kr fields in Korean. similar sentences useful for B2B sales professional.`;
+
+let searchHistory = JSON.parse(localStorage.getItem('explainerHistory') || '[]');
+let studyLog = JSON.parse(localStorage.getItem('studyLog') || '[]');
+let lastResult = '';
+let currentSentence = '';
+let currentSpeed = 0.7;
+let currentData = null;
+
+// ── Tabs ──
+function showTab(id, el) {
+  document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.app-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  el.classList.add('active');
+  if (id === 'studylog') renderLog();
+}
+
+// ── Input ──
+function updateChar() { document.getElementById('charCount').textContent = document.getElementById('inputText').value.length; }
+function loadExample(text) { document.getElementById('inputText').value = text; updateChar(); explain(); }
+function setSpeed(s, btn) { currentSpeed = s; document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+
+// ── TTS ──
+function speakerIcon() { return '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>'; }
+window.speechSynthesis && (window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices());
+
+function speak(text, btnEl) {
+  if (!window.speechSynthesis) { alert('Text-to-speech not supported in this browser.'); return; }
+  window.speechSynthesis.cancel();
+  if (btnEl && btnEl.classList.contains('playing')) { btnEl.classList.remove('playing'); btnEl.innerHTML = speakerIcon() + ' Listen'; return; }
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = currentSpeed; u.pitch = 1;
+  const voices = window.speechSynthesis.getVoices();
+  const v = voices.find(v => v.lang === 'en-US' && v.name.includes('Samantha')) || voices.find(v => v.lang === 'en-US') || voices.find(v => v.lang.startsWith('en'));
+  if (v) u.voice = v;
+  if (btnEl) {
+    btnEl.classList.add('playing');
+    btnEl.innerHTML = speakerIcon() + ' Playing...';
+    u.onend = u.onerror = () => { btnEl.classList.remove('playing'); btnEl.innerHTML = speakerIcon() + ' Listen'; };
+  }
+  window.speechSynthesis.speak(u);
+}
+function speakMain() { speak(currentSentence, document.getElementById('listenMain')); }
+function speakSimilar(text, btnEl) { speak(text, btnEl); }
+function speakLog(text, btnEl) { speak(text, btnEl); }
+
+// ── API ──
+async function explain() {
+  const text = document.getElementById('inputText').value.trim();
+  if (!text) return;
+  currentSentence = text;
+  setLoading(true); hideResult(); hideError();
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6', max_tokens: 1200,
+        system: SYSTEM_PROMPT,
+        messages: [{ role: 'user', content: text }]
+      })
+    });
+    if (!res.ok) throw new Error(`API error ${res.status}`);
+    const data = await res.json();
+    const raw = data.content.find(b => b.type === 'text')?.text || '';
+    const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+    if (parsed.original_sentence) currentSentence = parsed.original_sentence;
+    currentData = parsed;
+    renderResult(text, parsed);
+    saveToLog(text, parsed);
+    addToSearchHistory(text);
+  } catch (e) {
+    showError('Something went wrong. Please try again. (' + e.message + ')');
+  } finally { setLoading(false); }
+}
+
+// ── Render result ──
+function renderResult(inputText, d) {
+  document.getElementById('resultPhrase').textContent = inputText.length > 60 ? inputText.slice(0,60)+'…' : inputText;
+  const lb = document.getElementById('listenMain');
+  lb.classList.remove('playing'); lb.innerHTML = speakerIcon() + ' Listen';
+  document.getElementById('enExplanation').innerHTML = fmt(d.en_meaning);
+  document.getElementById('krExplanation').innerHTML = fmt(d.kr_meaning);
+  document.getElementById('shadowTip').textContent = d.shadow_tip;
+  const ve = document.getElementById('vocabContent'); ve.innerHTML = '';
+  (d.vocab||[]).forEach(v => {
+    const r = document.createElement('div'); r.className = 'vocab-row';
+    r.innerHTML = `<div class="vocab-en">${v.en}</div><div class="vocab-kr">${v.kr}</div><div class="vocab-def">${v.def}</div>`;
+    ve.appendChild(r);
+  });
+  const se = document.getElementById('similarContent'); se.innerHTML = '';
+  (d.similar||[]).forEach(s => {
+    const safeEn = s.en.replace(/'/g,"\\'");
+    const el = document.createElement('div'); el.className = 'similar-item';
+    el.innerHTML = `
+      <div class="similar-en">${s.en}</div>
+      <div class="similar-kr">${s.kr}</div>
+      <div class="similar-footer">
+        <span class="similar-context">💼 ${s.context}</span>
+        <div style="display:flex;gap:4px">
+          <button class="similar-listen" onclick="speakSimilar('${safeEn}',this)">${speakerIcon()} Listen</button>
+          <button class="try-this-btn" onclick="tryThis('${safeEn}')">↗ Try this</button>
+        </div>
+      </div>`;
+    se.appendChild(el);
+  });
+  lastResult = `[Original]\n${currentSentence}\n\n[English]\n${d.en_meaning}\n\n[한국어]\n${d.kr_meaning}\n\n[Shadowing Tip]\n${d.shadow_tip}\n\n[Similar Sentences]\n${(d.similar||[]).map((s,i)=>`${i+1}. ${s.en}\n   ${s.kr}`).join('\n')}`;
+  document.getElementById('result').classList.add('show');
+  document.getElementById('result').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function fmt(text) {
+  return text.replace(/\*\*(.*?)\*\*/g,'<strong class="highlight">$1</strong>').replace(/"([^"]{3,60})"/g,'<strong class="highlight">$1</strong>');
+}
+
+function tryThis(text) {
+  document.getElementById('inputText').value = text; updateChar(); explain();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── Study Log ──
+function saveToLog(inputText, d) {
+  const entry = {
+    id: Date.now(),
+    date: new Date().toISOString(),
+    sentence: currentSentence || inputText,
+    en_meaning: d.en_meaning,
+    kr_meaning: d.kr_meaning,
+    shadow_tip: d.shadow_tip,
+    vocab: d.vocab || [],
+    similar: d.similar || []
+  };
+  studyLog = [entry, ...studyLog.filter(e => e.sentence !== entry.sentence)].slice(0, 200);
+  localStorage.setItem('studyLog', JSON.stringify(studyLog));
+}
+
+function renderLog() {
+  const query = (document.getElementById('logSearch')?.value || '').toLowerCase();
+  const filtered = studyLog.filter(e =>
+    !query || e.sentence.toLowerCase().includes(query) ||
+    e.en_meaning.toLowerCase().includes(query) ||
+    (e.vocab||[]).some(v => v.en.toLowerCase().includes(query))
+  );
+
+  // Stats
+  const days = new Set(studyLog.map(e => e.date.slice(0,10))).size;
+  const words = studyLog.reduce((a,e) => a + (e.vocab||[]).length, 0);
+  document.getElementById('statTotal').textContent = studyLog.length;
+  document.getElementById('statWords').textContent = words;
+  document.getElementById('statDays').textContent = days;
+
+  const el = document.getElementById('logEntries');
+  if (studyLog.length === 0) {
+    el.innerHTML = '<div class="log-empty"><div class="icon">📖</div><div>No sentences studied yet.<br>Go to the Explainer tab and paste a sentence to get started!</div></div>';
+    return;
+  }
+  if (filtered.length === 0) {
+    el.innerHTML = '<div class="log-empty"><div class="icon">🔍</div><div>No results for that search.</div></div>';
+    return;
+  }
+  el.innerHTML = '';
+  filtered.forEach(e => {
+    const dateStr = new Date(e.date).toLocaleDateString('en-SG', {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    const safeS = e.sentence.replace(/'/g,"\\'");
+    const div = document.createElement('div'); div.className = 'log-entry';
+    div.innerHTML = `
+      <div class="log-entry-header">
+        <div class="log-sentence">"${e.sentence}"</div>
+        <div class="log-meta">${dateStr}</div>
+      </div>
+      <div class="log-en">${e.en_meaning.slice(0,160)}${e.en_meaning.length>160?'…':''}</div>
+      <div class="log-kr">${e.kr_meaning.slice(0,120)}${e.kr_meaning.length>120?'…':''}</div>
+      <div class="log-tags">
+        ${(e.vocab||[]).map(v=>`<span class="log-tag vocab">${v.en}</span>`).join('')}
+        <button class="log-entry-listen" onclick="speakLog('${safeS}',this)">${speakerIcon()} Listen</button>
+        <button class="log-delete" onclick="deleteEntry(${e.id})">✕ Remove</button>
+      </div>`;
+    el.appendChild(div);
+  });
+}
+
+function deleteEntry(id) {
+  studyLog = studyLog.filter(e => e.id !== id);
+  localStorage.setItem('studyLog', JSON.stringify(studyLog));
+  renderLog();
+}
+
+function clearLog() {
+  if (!confirm('Clear all study history? This cannot be undone.')) return;
+  studyLog = []; localStorage.setItem('studyLog', JSON.stringify(studyLog)); renderLog();
+}
+
+function exportLog() {
+  const lines = studyLog.map((e,i) => {
+    const d = new Date(e.date).toLocaleDateString('en-SG');
+    return `${i+1}. [${d}] ${e.sentence}\n   EN: ${e.en_meaning}\n   KR: ${e.kr_meaning}\n   Vocab: ${(e.vocab||[]).map(v=>v.en+' ('+v.kr+')').join(', ')}\n   Tip: ${e.shadow_tip}`;
+  }).join('\n\n');
+  const blob = new Blob([`ENGLISH EXPLAINER — STUDY LOG\nExported: ${new Date().toLocaleDateString('en-SG')}\nTotal: ${studyLog.length} sentences\n\n` + lines], {type:'text/plain'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `english-study-log-${new Date().toISOString().slice(0,10)}.txt`;
+  a.click();
+}
+
+// ── Search history ──
+function addToSearchHistory(text) {
+  searchHistory = [text, ...searchHistory.filter(h => h !== text)].slice(0, 8);
+  localStorage.setItem('explainerHistory', JSON.stringify(searchHistory));
+  renderSearchHistory();
+}
+function renderSearchHistory() {
+  const section = document.getElementById('historySection');
+  const pills = document.getElementById('historyPills');
+  if (searchHistory.length === 0) { section.style.display = 'none'; return; }
+  section.style.display = 'block'; pills.innerHTML = '';
+  searchHistory.forEach(h => {
+    const p = document.createElement('button'); p.className = 'history-pill';
+    p.textContent = h;
+    p.onclick = () => { document.getElementById('inputText').value = h; updateChar(); explain(); };
+    pills.appendChild(p);
+  });
+}
+
+function copyAll() {
+  if (!lastResult) return;
+  navigator.clipboard.writeText(lastResult).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = '✓ Copied'; setTimeout(() => btn.textContent = 'Copy all', 1500);
+  });
+}
+
+function setLoading(on) {
+  document.getElementById('loading').classList.toggle('show', on);
+  document.getElementById('explainBtn').disabled = on;
+  document.getElementById('explainBtn').innerHTML = on ? 'Analysing…' : '<span>✨</span> Explain this in English + Korean';
+}
+function hideResult() { document.getElementById('result').classList.remove('show'); }
+function hideError() { document.getElementById('error').classList.remove('show'); }
+function showError(msg) { const e = document.getElementById('error'); e.textContent = msg; e.classList.add('show'); }
+
+// Init
+renderSearchHistory();
+</script>
+</body>
+</html>
